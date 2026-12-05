@@ -159,16 +159,14 @@ class SkillCardDatabase {
     effects: [
       SkillEffect(
         id: 'eris_innate_1',
-        name: '放置印記',
-        description: '1回合2次，在任意一個攻擊範圍內的格子放置印記（場上最多存在10個印記，被踩中時給予10傷害）。',
-        type: SkillType.active,
-        targetType: SkillTargetType.none,
-        maxUsesPerTurn: 2,
+        name: '效果1：放置印記 (常駐說明)',
+        description: '1回合2次，可以在任意一個攻擊範圍內的格子放置印記（由棋盤棋子實體標記，不需手動計數）。被踩中時給予對手 10 點傷害。',
+        type: SkillType.passive,
       ),
       SkillEffect(
         id: 'eris_innate_trigger',
         name: '引爆印記傷害',
-        description: '對方踩中印記時發動：選擇踩中目標與扣除印記數量，每印記造成 10 (+卡片加成) 點傷害。',
+        description: '對方踩中印記時發動：選擇受傷害的敵方單位，造成 10 (+卡片加成) 點傷害。',
         type: SkillType.active,
         targetType: SkillTargetType.enemyUnit,
         maxUsesPerTurn: 99,

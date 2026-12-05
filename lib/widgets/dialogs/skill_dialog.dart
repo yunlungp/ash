@@ -75,11 +75,6 @@ class _SkillDialogState extends State<SkillDialog> {
                   ),
                 ],
               ),
-              // Eris 專屬印記計數器區塊
-              if (hero.presetId == 'eris') ...[
-                _buildErisMarkDashboard(context, provider, themeColor),
-                const SizedBox(height: 8),
-              ],
 
               // 技能卡內容列表
               Expanded(
@@ -714,14 +709,14 @@ class _SkillDialogState extends State<SkillDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '場上現有印記: $curMarks 個  (每印記傷害: $dmgPerMark 點)',
+                  '印記基礎傷害: $dmgPerMark 點 / 每次踩中',
                   style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('消耗印記: ', style: TextStyle(color: Colors.white, fontSize: 13)),
+                    const Text('觸發印記數: ', style: TextStyle(color: Colors.white, fontSize: 13)),
                     IconButton(
                       icon: const Icon(Icons.remove_circle_outline, color: Colors.amberAccent),
                       onPressed: selectedMarks > 1
@@ -734,9 +729,7 @@ class _SkillDialogState extends State<SkillDialog> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.add_circle_outline, color: Colors.amberAccent),
-                      onPressed: selectedMarks < curMarks
-                          ? () => setDialogState(() => selectedMarks++)
-                          : null,
+                      onPressed: () => setDialogState(() => selectedMarks++),
                     ),
                   ],
                 ),

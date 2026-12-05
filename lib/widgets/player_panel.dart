@@ -19,50 +19,65 @@ class PlayerPanel extends StatelessWidget {
     final hero = isPlayer1 ? provider.player1 : provider.player2;
     final minions = isPlayer1 ? provider.player1Minions : provider.player2Minions;
     final isActiveTurn = provider.activePlayerIndex == playerIndex;
-    final themeColor = isPlayer1 ? const Color(0xFF3B82F6) : const Color(0xFFEF4444);
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
+    // 色系對標 design.txt:
+    // P1 主色: primary-container (#4D8EFF)
+    // P2 主色: tertiary-container (#FF5451)
+    final topBarColor = isPlayer1
+        ? const Color(0xFF4D8EFF)
+        : const Color(0xFFFF5451).withAlpha(200);
+
+    final borderColor = isActiveTurn
+        ? (isPlayer1 ? const Color(0xFF4D8EFF).withAlpha(200) : const Color(0xFFFF5451).withAlpha(200))
+        : const Color(0xFF353945); // outline-variant
+
+    return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF111622),
-        borderRadius: BorderRadius.circular(14),
+        color: const Color(0xFF1A1B21), // bg-surface-container-low
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isActiveTurn ? themeColor : const Color(0xFF222B3A),
-          width: isActiveTurn ? 2.0 : 1.2,
+          color: borderColor,
+          width: isActiveTurn ? 1.4 : 1.0,
         ),
-        boxShadow: [
-          if (isActiveTurn)
-            BoxShadow(
-              color: themeColor.withAlpha(45),
-              blurRadius: 14,
-              spreadRadius: 1,
-            ),
-        ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(13),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 英雄主卡片 (緊湊尺寸，節省高度留給小兵)
-              UnitCard(
-                unit: hero,
-                isPlayer1: isPlayer1,
-                isCompact: false,
-              ),
-              const SizedBox(height: 2),
+        borderRadius: BorderRadius.circular(7),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Slanted HUD Top Accent (h-1 w-full)
+            Container(
+              height: 3,
+              color: topBarColor,
+            ),
 
-              // 下方小兵區域 (包含小兵數量指示列、3 個小兵槽位、長按拖曳提示)
-              Expanded(
-                child: MinionsSection(
-                  playerIndex: playerIndex,
-                  minions: minions,
+            // 主卡片與小兵展示區 (p-gutter-sm flex flex-col gap-1.5 flex-1)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 4.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 英雄主卡片
+                    UnitCard(
+                      unit: hero,
+                      isPlayer1: isPlayer1,
+                      isCompact: false,
+                    ),
+                    const SizedBox(height: 3),
+
+                    // 下方小兵區域 (包含小兵 Header、3 個 Deployment Bays、長按拖曳提示)
+                    Expanded(
+                      child: MinionsSection(
+                        playerIndex: playerIndex,
+                        minions: minions,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

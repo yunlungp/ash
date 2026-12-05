@@ -34,15 +34,16 @@ class UnitCard extends StatelessWidget {
     // 外邊框顏色以所在位置玩家為主，英雄則更加明亮
     final slotOwnerColor = isPlayer1 ? const Color(0xFF3B82F6) : const Color(0xFFEF4444);
 
+    // design.txt: surface-container: #1E2025, outline-variant: #353945
     return Container(
       decoration: BoxDecoration(
-        color: isHero ? const Color(0xFF131924) : const Color(0xFF161E2A),
-        borderRadius: BorderRadius.circular(10),
+        color: const Color(0xFF1E2025),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(
           color: isHero
-              ? (isPlayer1 ? const Color(0xFF2563EB).withAlpha(160) : const Color(0xFFDC2626).withAlpha(160))
-              : const Color(0xFF2E3D52),
-          width: isHero ? 1.5 : 1.1,
+              ? (isPlayer1 ? const Color(0xFF4D8EFF).withAlpha(160) : const Color(0xFFFF5451).withAlpha(160))
+              : const Color(0xFF353945),
+          width: 1.0,
         ),
       ),
       child: Column(
@@ -252,19 +253,15 @@ class UnitCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                 decoration: BoxDecoration(
-                  color: unit.level != null ? Colors.amber.withAlpha(50) : const Color(0xFF242F42),
+                  color: const Color(0xFFEE9800), // secondary-container
                   borderRadius: BorderRadius.circular(3),
-                  border: Border.all(
-                    color: unit.level != null ? Colors.amber : const Color(0xFF3B4A60),
-                    width: 0.8,
-                  ),
                 ),
                 child: Text(
                   unit.level != null ? 'Lv.${unit.level}' : 'Lv.',
-                  style: TextStyle(
-                    color: unit.level != null ? Colors.amberAccent : Colors.white60,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w900,
+                  style: const TextStyle(
+                    color: Color(0xFF2A1700),
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -277,7 +274,7 @@ class UnitCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(3),
               child: const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-                child: Icon(Icons.close, size: 14, color: Colors.white70),
+                child: Icon(Icons.close, size: 14, color: Color(0xFF8C909F)),
               ),
             ),
           ],
@@ -357,16 +354,28 @@ class UnitCard extends StatelessWidget {
       );
     }
 
-    // 小兵卡片數據展示：
-    // 第一行（標題正下方）：ATK, RNG, MOV 圓角小黑框排列
-    // 第二行：HP 與 SHD 橫向左圖右值排列
+    // 小兵卡片數據展示 (完全對標設計圖 2):
+    // 第一行：HP 與 SHD 橫向排列（黑底卡片，圖標與數字水平平行）
+    // 第二行：ATK, RNG, MOV 圓角黑框格子（標籤在上方，數字垂直放在下方）
     if (isCompact) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 第一行（緊貼標題下方）：ATK, RNG, MOV
+          // 第一行：HP 與 SHD
           Expanded(
-            flex: 12,
+            flex: 4,
+            child: Row(
+              children: [
+                Expanded(child: hpItem),
+                const SizedBox(width: 4),
+                Expanded(child: shieldItem),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          // 第二行：ATK, RNG, MOV (數字在標籤下方)
+          Expanded(
+            flex: 3,
             child: Row(
               children: [
                 Expanded(child: atkItem),
@@ -378,18 +387,6 @@ class UnitCard extends StatelessWidget {
                   const SizedBox(width: 3),
                   Expanded(child: energyItem),
                 ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 2),
-          // 第二行：HP 與 SHD
-          Expanded(
-            flex: 11,
-            child: Row(
-              children: [
-                Expanded(child: hpItem),
-                const SizedBox(width: 4),
-                Expanded(child: shieldItem),
               ],
             ),
           ),
@@ -418,7 +415,7 @@ class UnitCard extends StatelessWidget {
     );
   }
 
-  /// HP 與 SHD 專用：透明無外框，直接顯示彩色小圖示 + 標籤 + 大號白色數字
+  /// HP 與 SHD 專用：黑底小框，彩色圖示 + 標籤與數值水平平行排列
   Widget _buildCompactStatItem({
     required BuildContext context,
     required BattleProvider provider,
@@ -447,27 +444,33 @@ class UnitCard extends StatelessWidget {
             },
           );
         },
-        borderRadius: BorderRadius.circular(4),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: ui.dp(1), vertical: ui.dp(1)),
+        borderRadius: BorderRadius.circular(ui.dp(4)),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: isCompact ? ui.dp(2) : ui.dp(5),
+            vertical: isCompact ? ui.dp(7) : ui.dp(9),
+          ),
+          decoration: BoxDecoration(
+            color: const Color(0xFF14171F), // 黑底
+            borderRadius: BorderRadius.circular(ui.dp(4)),
+            border: Border.all(color: const Color(0xFF263345), width: 0.8),
+          ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: isCompact ? ui.dp(11.5) : ui.dp(14), color: accentColor),
-              SizedBox(width: isCompact ? ui.dp(2) : ui.dp(3)),
+              Icon(icon, size: isCompact ? ui.dp(10) : ui.dp(13), color: accentColor),
+              SizedBox(width: ui.dp(2)),
               Text(
                 statType.shortCode,
                 style: TextStyle(
                   color: accentColor,
-                  fontSize: isCompact ? ui.sp(9) : ui.sp(11),
+                  fontSize: isCompact ? ui.sp(8.5) : ui.sp(10),
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              SizedBox(width: isCompact ? ui.dp(3) : ui.dp(5)),
-              Expanded(
+              const Spacer(),
+              Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -477,7 +480,7 @@ class UnitCard extends StatelessWidget {
                         '$effectiveVal',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: isCompact ? ui.sp(13) : ui.sp(15.5),
+                          fontSize: isCompact ? ui.sp(11.5) : ui.sp(15),
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.5,
                         ),
@@ -488,7 +491,7 @@ class UnitCard extends StatelessWidget {
                           bonusVal > 0 ? '(+$bonusVal)' : '($bonusVal)',
                           style: TextStyle(
                             color: bonusVal > 0 ? Colors.greenAccent : Colors.redAccent,
-                            fontSize: ui.sp(8.5),
+                            fontSize: ui.sp(7),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -504,7 +507,7 @@ class UnitCard extends StatelessWidget {
     );
   }
 
-  /// ATK, RNG, MOV, EN 專用：獨立深色圓角卡片
+  /// ATK, RNG, MOV, EN 專用：獨立深色圓角卡片 (標籤在上方，數字垂直放在下方)
   Widget _buildBoxStatItem({
     required BuildContext context,
     required BattleProvider provider,
@@ -533,22 +536,23 @@ class UnitCard extends StatelessWidget {
             },
           );
         },
-        borderRadius: BorderRadius.circular(ui.dp(6)),
+        borderRadius: BorderRadius.circular(ui.dp(4)),
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: ui.dp(2),
-            vertical: isCompact ? ui.dp(1) : ui.dp(4),
+            horizontal: ui.dp(1),
+            vertical: isCompact ? 0 : ui.dp(3.5),
           ),
           decoration: BoxDecoration(
-            color: const Color(0xFF0F141E),
-            borderRadius: BorderRadius.circular(ui.dp(6)),
-            border: Border.all(color: const Color(0xFF263345), width: 1.0),
+            color: const Color(0xFF14171F), // 黑底
+            borderRadius: BorderRadius.circular(ui.dp(4)),
+            border: Border.all(color: const Color(0xFF263345), width: 0.8),
           ),
           child: isCompact
               ? FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Row(
+                  child: Column(
                     mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         statType.shortCode,
@@ -558,30 +562,37 @@ class UnitCard extends StatelessWidget {
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      SizedBox(width: ui.dp(3)),
-                      Text(
-                        '$effectiveVal',
-                        style: TextStyle(
-                          color: bonusVal > 0
-                              ? Colors.greenAccent
-                              : bonusVal < 0
-                                  ? Colors.redAccent
-                                  : Colors.white,
-                          fontSize: ui.sp(12),
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      if (bonusVal != 0) ...[
-                        const SizedBox(width: 1),
-                        Text(
-                          bonusVal > 0 ? '(+$bonusVal)' : '($bonusVal)',
-                          style: TextStyle(
-                            color: bonusVal > 0 ? Colors.greenAccent : Colors.redAccent,
-                            fontSize: ui.sp(7),
-                            fontWeight: FontWeight.bold,
+                      const SizedBox(height: 1),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            '$effectiveVal',
+                            style: TextStyle(
+                              color: bonusVal > 0
+                                  ? Colors.greenAccent
+                                  : bonusVal < 0
+                                      ? Colors.redAccent
+                                      : Colors.white,
+                              fontSize: ui.sp(12),
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
-                        ),
-                      ],
+                          if (bonusVal != 0) ...[
+                            const SizedBox(width: 1),
+                            Text(
+                              bonusVal > 0 ? '(+$bonusVal)' : '($bonusVal)',
+                              style: TextStyle(
+                                color: bonusVal > 0 ? Colors.greenAccent : Colors.redAccent,
+                                fontSize: ui.sp(6.5),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ],
                   ),
                 )
@@ -589,6 +600,7 @@ class UnitCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    // 標籤純文字 (ATK / RNG / MOV / EN)
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -600,7 +612,8 @@ class UnitCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    SizedBox(height: ui.dp(1)),
+                    const SizedBox(height: 1),
+                    // 數字垂直在下方
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Row(
@@ -626,7 +639,7 @@ class UnitCard extends StatelessWidget {
                               bonusVal > 0 ? '(+$bonusVal)' : '($bonusVal)',
                               style: TextStyle(
                                 color: bonusVal > 0 ? Colors.greenAccent : Colors.redAccent,
-                                fontSize: ui.sp(7.5),
+                                fontSize: ui.sp(6.5),
                                 fontWeight: FontWeight.bold,
                               ),
                             ),

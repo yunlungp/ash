@@ -76,9 +76,9 @@ class HeroPresets {
     avatarAsset: null,
     hp: 80,
     atk: 10,
-    range: 5,
+    range: 4,
     move: 3,
-    description: '戰術角色 Tinna：生命 80，攻擊力 10，射程 5，移動 3。自帶能量值（0~6，每回合+1）',
+    description: '戰術角色 Tinna：生命 80，攻擊力 10，射程 4，移動 3。自帶能量值（0~6，每回合+1）',
   );
 
   static const HeroPreset custom = HeroPreset(
