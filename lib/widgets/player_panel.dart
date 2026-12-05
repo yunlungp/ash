@@ -42,17 +42,17 @@ class PlayerPanel extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(13),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 5.0),
+          padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 英雄主卡片
+              // 英雄主卡片 (緊湊尺寸，節省高度留給小兵)
               UnitCard(
                 unit: hero,
                 isPlayer1: isPlayer1,
                 isCompact: false,
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 2),
 
               // 下方小兵區域 (包含小兵數量指示列、3 個小兵槽位、長按拖曳提示)
               Expanded(
