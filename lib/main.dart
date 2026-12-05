@@ -118,34 +118,37 @@ class _BattleFieldScreenState extends State<BattleFieldScreen> {
 
     final screenWidth = MediaQuery.of(context).size.width;
     final isTablet = screenWidth >= 900;
-    final horizontalPadding = isTablet ? 12.0 : 6.0;
-    final verticalPadding = isTablet ? 8.0 : 4.0;
-    final panelSpacing = isTablet ? 10.0 : 6.0;
+    final horizontalPadding = isTablet ? 10.0 : 5.0;
+    final verticalPadding = isTablet ? 6.0 : 3.0;
 
     return Scaffold(
+      backgroundColor: const Color(0xFF0D1017),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: verticalPadding),
-          child: Row(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 左方玩家 (Player 1)
-              const Expanded(
-                flex: 11,
-                child: PlayerPanel(playerIndex: 0),
-              ),
-
-              SizedBox(width: panelSpacing),
-
-              // 中間全域控制按鈕 (結束回合置中，骰子與輔助按鈕置於下方)
+              // 頂部全域控制列 (ROUND、行動方、結束回合、骰子、Undo、History、結束遊戲)
               const CenterControlPanel(),
+              const SizedBox(height: 5),
 
-              SizedBox(width: panelSpacing),
-
-              // 右方玩家 (Player 2)
-              const Expanded(
-                flex: 11,
-                child: PlayerPanel(playerIndex: 1),
+              // 雙方玩家面板 (左右平分對稱)
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: const [
+                    // 左方玩家 (Player 1)
+                    Expanded(
+                      child: PlayerPanel(playerIndex: 0),
+                    ),
+                    SizedBox(width: 8),
+                    // 右方玩家 (Player 2)
+                    Expanded(
+                      child: PlayerPanel(playerIndex: 1),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

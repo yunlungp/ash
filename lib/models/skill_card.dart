@@ -127,7 +127,7 @@ class SkillCardDatabase {
     effects: [
       SkillEffect(
         id: 'luna_c2_eff1',
-        name: '契約檢索',
+        name: '效果1：契約檢索',
         description: '1回合1次，支付 20 生命，從卡組或墓地將一張有契約名的卡加入手牌。',
         type: SkillType.active,
         targetType: SkillTargetType.none,
@@ -136,10 +136,13 @@ class SkillCardDatabase {
       ),
       SkillEffect(
         id: 'luna_c2_eff2',
-        name: '怪物獻祭 (回血30)',
-        description: '獻祭自己場上的一隻小兵，回復生命 30 點。',
+        name: '效果2：Monster 數量連動',
+        description: '根據場上 Monster 單位數量獲得效果：\n'
+            '【1隻】場上所有單位攻擊範圍 +1 格 (常駐)\n'
+            '【2隻】自己回合結束時可選擇兩個單位防禦 +10\n'
+            '【3隻】可獻祭自己場上的一隻 Monster 單位，回復生命 30',
         type: SkillType.active,
-        targetType: SkillTargetType.friendlyMinion,
+        targetType: SkillTargetType.none,
         maxUsesPerTurn: 99,
       ),
     ],
@@ -249,9 +252,15 @@ class SkillCardDatabase {
     maxCopies: 1,
     effects: [
       SkillEffect(
+        id: 'tinna_innate_1',
+        name: '效果1：能量積累 (常駐生效)',
+        description: '1回合1次，Tinna會增加一個能量值，最多可以累積6個能量值。（目前於每回合開始時由系統自動結算+1並永久生效）',
+        type: SkillType.passive,
+      ),
+      SkillEffect(
         id: 'tinna_innate_2',
-        name: '能量/生命召喚',
-        description: '1回合1次，可選擇消耗 2 個能量或 10 點生命值，召喚一隻 Lv.1 的小兵。',
+        name: '效果2：召喚 Lv.1 小兵',
+        description: '1回合1次，消耗2個能量或10生命值可以召喚一隻 level 1 的小兵。',
         type: SkillType.active,
         targetType: SkillTargetType.none,
         maxUsesPerTurn: 1,

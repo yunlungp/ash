@@ -24,58 +24,45 @@ class PlayerPanel extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       decoration: BoxDecoration(
-        color: const Color(0xFF161C26),
-        borderRadius: BorderRadius.circular(16),
+        color: const Color(0xFF111622),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isActiveTurn ? themeColor : const Color(0xFF283548),
-          width: isActiveTurn ? 2.0 : 1.0,
+          color: isActiveTurn ? themeColor : const Color(0xFF222B3A),
+          width: isActiveTurn ? 2.0 : 1.2,
         ),
         boxShadow: [
           if (isActiveTurn)
             BoxShadow(
-              color: themeColor.withAlpha(50),
-              blurRadius: 16,
-              spreadRadius: 2,
+              color: themeColor.withAlpha(45),
+              blurRadius: 14,
+              spreadRadius: 1,
             ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 主卡片與小兵展示區 (縮小英雄所佔空間，預留更多高度給小兵)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 3.0),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isLargeScreen = constraints.maxHeight >= 420;
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // 英雄主卡片 (頂部已整合「行動中」標籤，不再需要單獨的頂部藍紅條)
-                        UnitCard(
-                          unit: hero,
-                          isPlayer1: isPlayer1,
-                          isCompact: false,
-                        ),
-                        SizedBox(height: isLargeScreen ? 3 : 1),
+        borderRadius: BorderRadius.circular(13),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 5.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 英雄主卡片
+              UnitCard(
+                unit: hero,
+                isPlayer1: isPlayer1,
+                isCompact: false,
+              ),
+              const SizedBox(height: 5),
 
-                        // 下方 3 個小兵槽位
-                        Expanded(
-                          child: MinionsSection(
-                            playerIndex: playerIndex,
-                            minions: minions,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+              // 下方小兵區域 (包含小兵數量指示列、3 個小兵槽位、長按拖曳提示)
+              Expanded(
+                child: MinionsSection(
+                  playerIndex: playerIndex,
+                  minions: minions,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

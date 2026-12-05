@@ -434,6 +434,12 @@ class _SkillDialogState extends State<SkillDialog> {
       return;
     }
 
+    // 7. [Luna 技能卡 2 效果 2: Monster 數量連動 (3 檔位選擇)]
+    if (effect.id == 'luna_c2_eff2') {
+      _showLunaC2MonsterChoiceDialog(context, provider, card, effect, hero);
+      return;
+    }
+
     // 檢查生命值代價是否足夠
     if (effect.hpCost > 0 && hero.baseHp <= effect.hpCost) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -920,6 +926,209 @@ class _SkillDialogState extends State<SkillDialog> {
               child: const Text('犧牲 Lv.3 小兵代替', style: TextStyle(color: Colors.white)),
             ),
         ],
+      ),
+    );
+  }
+
+  /// Luna 技能卡 2 效果 2：Monster 數量連動彈窗
+  void _showLunaC2MonsterChoiceDialog(
+    BuildContext context,
+    BattleProvider provider,
+    SkillCard card,
+    SkillEffect effect,
+    CharacterUnit hero,
+  ) {
+    final totalMonsters = provider.getAliveMinionsCount(0) + provider.getAliveMinionsCount(1);
+    final myMinions = (widget.playerIndex == 0 ? provider.player1Minions : provider.player2Minions)
+        .whereType<CharacterUnit>()
+        .toList();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1B2332),
+        title: Text(
+          'Monster 數量效果 (場上小兵: $totalMonsters 隻)',
+          style: const TextStyle(color: Colors.white, fontSize: 14),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 效果 1: 場上所有單位攻擊範圍 +1
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: totalMonsters >= 1 ? Colors.cyan.withAlpha(30) : Colors.white10,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: totalMonsters >= 1 ? Colors.cyanAccent : Colors.white12),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: totalMonsters >= 1 ? Colors.cyanAccent : Colors.white24,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: const Text('1 隻', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 11)),
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text('場上所有單位攻擊範圍 +1 格 (常駐生效)', style: TextStyle(color: Colors.white70, fontSize: 11.5)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+
+            // 效果 2: 回合結束選擇兩個單位防禦 +10
+            InkWell(
+              onTap: totalMonsters >= 2
+                  ? () {
+                      Navigator.of(ctx).pop();
+                      _showLunaSelectTwoUnitsForShield(context, provider);
+                    }
+                  : null,
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: totalMonsters >= 2 ? Colors.amber.withAlpha(30) : Colors.white10,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: totalMonsters >= 2 ? Colors.amberAccent : Colors.white12),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: totalMonsters >= 2 ? Colors.amberAccent : Colors.white24,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text('2 隻', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 11)),
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text('自己回合結束時選擇兩個單位防禦 +10', style: TextStyle(color: Colors.white, fontSize: 11.5)),
+                    ),
+                    const Icon(Icons.chevron_right, color: Colors.amberAccent, size: 16),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+
+            // 效果 3: 獻祭自己場上一隻小兵，回血 30
+            InkWell(
+              onTap: (totalMonsters >= 3 && myMinions.isNotEmpty)
+                  ? () {
+                      Navigator.of(ctx).pop();
+                      _showTargetPicker(context, myMinions, (sacrificedMinion) {
+                        provider.executeSkill(
+                          playerIndex: widget.playerIndex,
+                          card: card,
+                          effect: effect,
+                          targetUnit: sacrificedMinion,
+                        );
+                      });
+                    }
+                  : null,
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: (totalMonsters >= 3 && myMinions.isNotEmpty) ? Colors.purple.withAlpha(35) : Colors.white10,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: (totalMonsters >= 3 && myMinions.isNotEmpty) ? Colors.purpleAccent : Colors.white12),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: (totalMonsters >= 3 && myMinions.isNotEmpty) ? Colors.purpleAccent : Colors.white24,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text('3 隻', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text('獻祭自己場上一隻小兵，回復生命 30', style: TextStyle(color: Colors.white, fontSize: 11.5)),
+                    ),
+                    const Icon(Icons.chevron_right, color: Colors.purpleAccent, size: 16),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Luna 技能卡 2 選擇兩個單位獲得護盾
+  void _showLunaSelectTwoUnitsForShield(BuildContext context, BattleProvider provider) {
+    final allCandidates = _gatherCandidates(provider, SkillTargetType.anyUnit);
+    final selectedUnits = <CharacterUnit>[];
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          return AlertDialog(
+            backgroundColor: const Color(0xFF1B2332),
+            title: const Text('選擇兩個單位獲得 10 點護盾', style: TextStyle(color: Colors.white, fontSize: 14)),
+            content: SizedBox(
+              width: 320,
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: allCandidates.length,
+                separatorBuilder: (_, __) => const Divider(color: Colors.white12, height: 1),
+                itemBuilder: (context, i) {
+                  final u = allCandidates[i];
+                  final isChecked = selectedUnits.contains(u);
+                  return CheckboxListTile(
+                    dense: true,
+                    title: Text(u.name, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                    subtitle: Text('當前護盾: ${u.baseShield}', style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                    value: isChecked,
+                    activeColor: Colors.amberAccent,
+                    checkColor: Colors.black,
+                    onChanged: (val) {
+                      setDialogState(() {
+                        if (val == true) {
+                          if (selectedUnits.length < 2) selectedUnits.add(u);
+                        } else {
+                          selectedUnits.remove(u);
+                        }
+                      });
+                    },
+                  );
+                },
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('取消', style: TextStyle(color: Colors.white60)),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.amberAccent),
+                onPressed: selectedUnits.isNotEmpty
+                    ? () {
+                        Navigator.of(ctx).pop();
+                        provider.executeLunaC2ShieldBuff(
+                          playerIndex: widget.playerIndex,
+                          targets: selectedUnits,
+                        );
+                      }
+                    : null,
+                child: const Text('確認賦予 (+10護盾)', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

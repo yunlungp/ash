@@ -36,28 +36,20 @@ class UnitCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1A212D),
-        borderRadius: BorderRadius.circular(8),
+        color: isHero ? const Color(0xFF131924) : const Color(0xFF161E2A),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: isHero
-              ? slotOwnerColor.withAlpha(160)
-              : originColor.withAlpha(110),
-          width: isHero ? 1.4 : 1.1,
+              ? (isPlayer1 ? const Color(0xFF2563EB).withAlpha(160) : const Color(0xFFDC2626).withAlpha(160))
+              : const Color(0xFF2E3D52),
+          width: isHero ? 1.5 : 1.1,
         ),
-        boxShadow: [
-          if (isHero)
-            BoxShadow(
-              color: slotOwnerColor.withAlpha(25),
-              blurRadius: 6,
-              spreadRadius: 1,
-            ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: isCompact ? MainAxisSize.max : MainAxisSize.min,
         children: [
-          // 頂部卡片標題列 (使用原始創立時的顏色 originColor)
+          // 頂部卡片標題列
           _buildHeader(context, provider, originColor),
 
           // 核心數值展示與快速運算點擊區
@@ -70,11 +62,11 @@ class UnitCard extends StatelessWidget {
             )
           else
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               child: _buildStatsGrid(context, provider),
             ),
 
-          // 外圍掛載效果 (Buffs & Debuffs) 晶片列表
+          // 底部狀態效果列
           _buildEffectsSection(context, provider),
         ],
       ),
@@ -85,25 +77,20 @@ class UnitCard extends StatelessWidget {
     final ui = UiScale.of(context);
     if (unit.isHero) {
       final isActiveTurn = provider.activePlayerIndex == (isPlayer1 ? 0 : 1);
-      // Player 英雄 Header：顯示六邊形頭像、名字，並在同一行右側顯示「行動中」標籤
       return Container(
-        padding: EdgeInsets.symmetric(horizontal: ui.dp(8), vertical: ui.dp(3)),
-        decoration: BoxDecoration(
-          color: primaryColor.withAlpha(isActiveTurn ? 45 : 25),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(7)),
-          border: Border(bottom: BorderSide(color: primaryColor.withAlpha(50))),
-        ),
+        padding: EdgeInsets.symmetric(horizontal: ui.dp(8), vertical: ui.dp(4)),
         child: Row(
           children: [
             // 六邊形角色頭像
             HexagonAvatar(
               imageAsset: unit.avatarAsset,
-              size: ui.dp(24),
+              size: ui.dp(26),
               borderColor: primaryColor,
               borderWidth: 1.5,
-              fallbackChild: Icon(Icons.shield, size: ui.dp(13), color: primaryColor),
+              fallbackChild: Icon(Icons.shield, size: ui.dp(14), color: primaryColor),
             ),
             SizedBox(width: ui.dp(6)),
+            // 角色名字 + info icon
             Expanded(
               child: InkWell(
                 onTap: () => _showAllEffectsDialog(context, provider),
@@ -111,75 +98,90 @@ class UnitCard extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Flexible(
                         child: Text(
                           unit.name,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: ui.sp(12.5),
+                            fontSize: ui.sp(14),
                             fontWeight: FontWeight.bold,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 3),
-                      const Icon(Icons.info_outline, size: 11, color: Colors.white38),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.info_outline, size: 12, color: Colors.white38),
+                      // 行動中的 label 整合在角色名字右邊 (深藍/深紅膠囊)
+                      if (isActiveTurn) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: ui.dp(6), vertical: ui.dp(2)),
+                          decoration: BoxDecoration(
+                            color: isPlayer1 ? const Color(0xFF1E3A8A) : const Color(0xFF7F1D1D),
+                            borderRadius: BorderRadius.circular(ui.dp(10)),
+                            border: Border.all(
+                              color: isPlayer1 ? const Color(0xFF3B82F6) : const Color(0xFFEF4444),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Text(
+                            '行動中',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: ui.sp(9),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
               ),
             ),
-            // 英雄專屬技能/技能卡入口按鈕 (以金黃色小標籤呈現)
+
+            // 英雄專屬技能/技能卡入口按鈕 (金色帶漸層)
             InkWell(
               onTap: () => SkillDialog.show(
                 context: context,
                 playerIndex: isPlayer1 ? 0 : 1,
               ),
-              borderRadius: BorderRadius.circular(ui.dp(3)),
+              borderRadius: BorderRadius.circular(ui.dp(6)),
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: ui.dp(5), vertical: ui.dp(1.5)),
+                padding: EdgeInsets.symmetric(horizontal: ui.dp(10), vertical: ui.dp(4)),
                 decoration: BoxDecoration(
-                  color: Colors.amber.withAlpha(45),
-                  borderRadius: BorderRadius.circular(ui.dp(3)),
-                  border: Border.all(color: Colors.amberAccent.withAlpha(160), width: 0.8),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFE58A1F), Color(0xFFD97706)],
+                  ),
+                  borderRadius: BorderRadius.circular(ui.dp(6)),
+                  border: Border.all(color: const Color(0xFFF59E0B), width: 1.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.amber.withAlpha(60),
+                      blurRadius: 4,
+                    ),
+                  ],
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.auto_awesome, size: ui.dp(10), color: Colors.amberAccent),
-                    SizedBox(width: ui.dp(2)),
+                    Icon(Icons.auto_awesome, size: ui.dp(12), color: const Color(0xFF1E1405)),
+                    SizedBox(width: ui.dp(3)),
                     Text(
                       '技能',
                       style: TextStyle(
-                        color: Colors.amberAccent,
-                        fontSize: ui.sp(9),
-                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF1E1405),
+                        fontSize: ui.sp(11),
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            SizedBox(width: ui.dp(4)),
-            // 行動中的 label 整合在角色名字同一行
-            if (isActiveTurn)
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: ui.dp(5), vertical: ui.dp(1.5)),
-                decoration: BoxDecoration(
-                  color: primaryColor,
-                  borderRadius: BorderRadius.circular(ui.dp(3)),
-                ),
-                child: Text(
-                  '行動中',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: ui.sp(9),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
           ],
         ),
       );
@@ -285,19 +287,7 @@ class UnitCard extends StatelessWidget {
   }
 
   Widget _buildStatsGrid(BuildContext context, BattleProvider provider) {
-    // 護盾項目
-    final shieldItem = _buildStatItem(
-      context: context,
-      provider: provider,
-      statType: StatType.shield,
-      baseVal: unit.baseShield,
-      effectiveVal: unit.effectiveShield,
-      bonusVal: unit.buffShieldDelta,
-      icon: Icons.shield,
-      accentColor: Colors.blue.shade300,
-    );
-
-    final hpItem = _buildStatItem(
+    final hpItem = _buildCompactStatItem(
       context: context,
       provider: provider,
       statType: StatType.hp,
@@ -305,10 +295,21 @@ class UnitCard extends StatelessWidget {
       effectiveVal: unit.effectiveHp,
       bonusVal: 0,
       icon: Icons.favorite,
-      accentColor: Colors.redAccent,
+      accentColor: const Color(0xFFEF4444),
     );
 
-    final atkItem = _buildStatItem(
+    final shieldItem = _buildCompactStatItem(
+      context: context,
+      provider: provider,
+      statType: StatType.shield,
+      baseVal: unit.baseShield,
+      effectiveVal: unit.effectiveShield,
+      bonusVal: unit.buffShieldDelta,
+      icon: Icons.shield,
+      accentColor: const Color(0xFF38BDF8),
+    );
+
+    final atkItem = _buildBoxStatItem(
       context: context,
       provider: provider,
       statType: StatType.atk,
@@ -316,10 +317,10 @@ class UnitCard extends StatelessWidget {
       effectiveVal: unit.effectiveAtk,
       bonusVal: unit.buffAtkDelta + unit.passiveAtkBonus,
       icon: Icons.sports_kabaddi,
-      accentColor: Colors.orangeAccent,
+      accentColor: const Color(0xFFF59E0B),
     );
 
-    final rangeItem = _buildStatItem(
+    final rangeItem = _buildBoxStatItem(
       context: context,
       provider: provider,
       statType: StatType.range,
@@ -327,10 +328,10 @@ class UnitCard extends StatelessWidget {
       effectiveVal: unit.effectiveRange,
       bonusVal: unit.buffRangeDelta + unit.passiveRangeBonus,
       icon: Icons.radar,
-      accentColor: Colors.cyanAccent,
+      accentColor: const Color(0xFF06B6D4),
     );
 
-    final moveItem = _buildStatItem(
+    final moveItem = _buildBoxStatItem(
       context: context,
       provider: provider,
       statType: StatType.move,
@@ -338,13 +339,13 @@ class UnitCard extends StatelessWidget {
       effectiveVal: unit.effectiveMove,
       bonusVal: unit.buffMoveDelta + unit.passiveMoveBonus,
       icon: Icons.directions_walk,
-      accentColor: Colors.lightGreenAccent,
+      accentColor: const Color(0xFF84CC16),
     );
 
     // 只有在添加了含有能量值的效果時，才會建立並顯示能量值 (Energy) 項目
     Widget? energyItem;
     if (unit.currentEnergy != null) {
-      energyItem = _buildStatItem(
+      energyItem = _buildBoxStatItem(
         context: context,
         provider: provider,
         statType: StatType.energy,
@@ -352,53 +353,71 @@ class UnitCard extends StatelessWidget {
         effectiveVal: unit.currentEnergy!,
         bonusVal: 0,
         icon: Icons.bolt,
-        accentColor: Colors.purpleAccent,
+        accentColor: const Color(0xFFC084FC),
       );
     }
 
-    // 小兵採用直向 (Column) 顯示所有數據項目 (HP, 護盾, ATK, RNG, MOV, 能量)
+    // 小兵卡片數據展示：
+    // 第一行：HP 與 SHD 橫向左圖右值排列
+    // 第二行：ATK, RNG, MOV 圓角小黑框排列 (與圖片完全一致)
     if (isCompact) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: hpItem),
+          Expanded(
+            flex: 11,
+            child: Row(
+              children: [
+                Expanded(child: hpItem),
+                const SizedBox(width: 4),
+                Expanded(child: shieldItem),
+              ],
+            ),
+          ),
           const SizedBox(height: 2),
-          Expanded(child: shieldItem),
-          const SizedBox(height: 2),
-          Expanded(child: atkItem),
-          const SizedBox(height: 2),
-          Expanded(child: rangeItem),
-          const SizedBox(height: 2),
-          Expanded(child: moveItem),
-          if (energyItem != null) ...[
-            const SizedBox(height: 2),
-            Expanded(child: energyItem),
-          ],
+          Expanded(
+            flex: 13,
+            child: Row(
+              children: [
+                Expanded(child: atkItem),
+                const SizedBox(width: 3),
+                Expanded(child: rangeItem),
+                const SizedBox(width: 3),
+                Expanded(child: moveItem),
+                if (energyItem != null) ...[
+                  const SizedBox(width: 3),
+                  Expanded(child: energyItem),
+                ],
+              ],
+            ),
+          ),
         ],
       );
     }
 
-    // 英雄卡片採用 Row 顯示
+    // 英雄卡片數據展示：
+    // HP 與 SHD 獨立左圖右大數字；ATK, RNG, MOV, EN 獨立圓角卡片排列
     return Row(
       children: [
-        Expanded(child: hpItem),
+        Expanded(flex: 7, child: hpItem),
         const SizedBox(width: 4),
-        Expanded(child: shieldItem),
+        Expanded(flex: 7, child: shieldItem),
+        const SizedBox(width: 6),
+        Expanded(flex: 5, child: atkItem),
         const SizedBox(width: 4),
-        Expanded(child: atkItem),
+        Expanded(flex: 5, child: rangeItem),
         const SizedBox(width: 4),
-        Expanded(child: rangeItem),
-        const SizedBox(width: 4),
-        Expanded(child: moveItem),
+        Expanded(flex: 5, child: moveItem),
         if (energyItem != null) ...[
           const SizedBox(width: 4),
-          Expanded(child: energyItem),
+          Expanded(flex: 5, child: energyItem),
         ],
       ],
     );
   }
 
-  Widget _buildStatItem({
+  /// HP 與 SHD 專用：透明無外框，直接顯示彩色小圖示 + 標籤 + 大號白色數字
+  Widget _buildCompactStatItem({
     required BuildContext context,
     required BattleProvider provider,
     required StatType statType,
@@ -408,8 +427,9 @@ class UnitCard extends StatelessWidget {
     required IconData icon,
     required Color accentColor,
   }) {
+    final ui = UiScale.of(context);
     return Tooltip(
-      message: '點擊以算術運算調整 (${statType.displayName})',
+      message: '點擊調整 ${statType.displayName}',
       child: InkWell(
         onTap: () {
           ArithmeticInputDialog.show(
@@ -425,108 +445,164 @@ class UnitCard extends StatelessWidget {
             },
           );
         },
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(4),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: ui.dp(1), vertical: ui.dp(1)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: isCompact ? ui.dp(11.5) : ui.dp(14), color: accentColor),
+              SizedBox(width: isCompact ? ui.dp(2) : ui.dp(3)),
+              Text(
+                statType.shortCode,
+                style: TextStyle(
+                  color: accentColor,
+                  fontSize: isCompact ? ui.sp(9) : ui.sp(11),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(width: isCompact ? ui.dp(3) : ui.dp(5)),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        '$effectiveVal',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: isCompact ? ui.sp(13) : ui.sp(19),
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      if (bonusVal != 0) ...[
+                        const SizedBox(width: 1),
+                        Text(
+                          bonusVal > 0 ? '(+$bonusVal)' : '($bonusVal)',
+                          style: TextStyle(
+                            color: bonusVal > 0 ? Colors.greenAccent : Colors.redAccent,
+                            fontSize: ui.sp(8.5),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// ATK, RNG, MOV, EN 專用：獨立深色圓角卡片
+  Widget _buildBoxStatItem({
+    required BuildContext context,
+    required BattleProvider provider,
+    required StatType statType,
+    required int baseVal,
+    required int effectiveVal,
+    required int bonusVal,
+    required IconData icon,
+    required Color accentColor,
+  }) {
+    final ui = UiScale.of(context);
+    return Tooltip(
+      message: '點擊調整 ${statType.displayName}',
+      child: InkWell(
+        onTap: () {
+          ArithmeticInputDialog.show(
+            context: context,
+            unit: unit,
+            statType: statType,
+            onConfirm: (expression) {
+              provider.applyArithmetic(
+                unitId: unit.id,
+                statType: statType,
+                expression: expression,
+              );
+            },
+          );
+        },
+        borderRadius: BorderRadius.circular(ui.dp(6)),
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: isCompact ? 4 : 4,
-            vertical: isCompact ? 1 : 4,
+            horizontal: ui.dp(2),
+            vertical: isCompact ? ui.dp(1) : ui.dp(4),
           ),
           decoration: BoxDecoration(
-            color: const Color(0xFF131924),
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: const Color(0xFF2E3A4E)),
+            color: const Color(0xFF0F141E),
+            borderRadius: BorderRadius.circular(ui.dp(6)),
+            border: Border.all(color: const Color(0xFF263345), width: 1.0),
           ),
           child: isCompact
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(icon, size: 13, color: accentColor),
-                            const SizedBox(width: 3),
-                            Text(
-                              statType.shortCode,
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        statType.shortCode,
+                        style: TextStyle(
+                          color: accentColor,
+                          fontSize: ui.sp(8.5),
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              '$effectiveVal',
-                              style: TextStyle(
-                                color: bonusVal > 0
-                                    ? Colors.greenAccent
-                                    : bonusVal < 0
-                                        ? Colors.redAccent
-                                        : Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            if (bonusVal != 0) ...[
-                              const SizedBox(width: 1),
-                              Text(
-                                bonusVal > 0 ? '(+$bonusVal)' : '($bonusVal)',
-                                style: TextStyle(
-                                  color: bonusVal > 0 ? Colors.greenAccent : Colors.redAccent,
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ],
+                      SizedBox(width: ui.dp(3)),
+                      Text(
+                        '$effectiveVal',
+                        style: TextStyle(
+                          color: bonusVal > 0
+                              ? Colors.greenAccent
+                              : bonusVal < 0
+                                  ? Colors.redAccent
+                                  : Colors.white,
+                          fontSize: ui.sp(12),
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
-                    ),
-                  ],
+                      if (bonusVal != 0) ...[
+                        const SizedBox(width: 1),
+                        Text(
+                          bonusVal > 0 ? '(+$bonusVal)' : '($bonusVal)',
+                          style: TextStyle(
+                            color: bonusVal > 0 ? Colors.greenAccent : Colors.redAccent,
+                            fontSize: ui.sp(7),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 )
               : Column(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(icon, size: UiScale.of(context).dp(13), color: accentColor),
-                          const SizedBox(width: 2),
-                          Text(
-                            statType.shortCode,
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: UiScale.of(context).sp(10.5),
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        statType.shortCode,
+                        style: TextStyle(
+                          color: accentColor,
+                          fontSize: ui.sp(10.5),
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    SizedBox(height: ui.dp(2)),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.baseline,
                         textBaseline: TextBaseline.alphabetic,
                         children: [
@@ -538,8 +614,8 @@ class UnitCard extends StatelessWidget {
                                   : bonusVal < 0
                                       ? Colors.redAccent
                                       : Colors.white,
-                              fontSize: UiScale.of(context).sp(17),
-                              fontWeight: FontWeight.bold,
+                              fontSize: ui.sp(17),
+                              fontWeight: FontWeight.w900,
                             ),
                           ),
                           if (bonusVal != 0) ...[
@@ -548,7 +624,7 @@ class UnitCard extends StatelessWidget {
                               bonusVal > 0 ? '(+$bonusVal)' : '($bonusVal)',
                               style: TextStyle(
                                 color: bonusVal > 0 ? Colors.greenAccent : Colors.redAccent,
-                                fontSize: UiScale.of(context).sp(9.5),
+                                fontSize: ui.sp(8.5),
                                 fontWeight: FontWeight.bold,
                               ),
                             ),

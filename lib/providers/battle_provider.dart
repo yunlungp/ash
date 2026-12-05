@@ -25,6 +25,7 @@ class BattleProvider extends ChangeNotifier {
   CharacterUnit get player1 => _state.player1;
   CharacterUnit get player2 => _state.player2;
   CharacterUnit getHero(int playerIndex) => playerIndex == 0 ? _state.player1 : _state.player2;
+  int getAliveMinionsCount(int playerIndex) => _state.getAliveMinionsCount(playerIndex);
   List<CharacterUnit?> get player1Minions => _state.player1Minions;
   List<CharacterUnit?> get player2Minions => _state.player2Minions;
   List<GameLog> get logs => List.unmodifiable(_state.logs);
@@ -325,28 +326,28 @@ class BattleProvider extends ChangeNotifier {
     final hero = getHero(owner);
 
     // 當角色是 Tinna 時，不同 lvl 的小兵會有不同的預設數值：
-    // lv 1: atk 5, hp 10, mov 3, rng 3
-    // lv 2: atk 15, hp 40, mov 3, rng 3
-    // lv 3: atk 40, hp 100, mov 3, rng 3
+    // lv 1: atk 5, hp 10, mov 1, rng 2
+    // lv 2: atk 10, hp 30, mov 2, rng 2
+    // lv 3: atk 35, hp 80, mov 4, rng 1
     if (hero.presetId == 'tinna' && level != null) {
       if (level == 1) {
         unit.baseAtk = 5;
         unit.baseHp = 10;
         unit.maxHp = 10;
-        unit.baseMove = 3;
-        unit.baseRange = 3;
+        unit.baseMove = 1;
+        unit.baseRange = 2;
       } else if (level == 2) {
-        unit.baseAtk = 15;
-        unit.baseHp = 40;
-        unit.maxHp = 40;
-        unit.baseMove = 3;
-        unit.baseRange = 3;
+        unit.baseAtk = 10;
+        unit.baseHp = 30;
+        unit.maxHp = 30;
+        unit.baseMove = 2;
+        unit.baseRange = 2;
       } else if (level == 3) {
-        unit.baseAtk = 40;
-        unit.baseHp = 100;
-        unit.maxHp = 100;
-        unit.baseMove = 3;
-        unit.baseRange = 3;
+        unit.baseAtk = 35;
+        unit.baseHp = 80;
+        unit.maxHp = 80;
+        unit.baseMove = 4;
+        unit.baseRange = 1;
       }
     }
 
@@ -443,7 +444,7 @@ class BattleProvider extends ChangeNotifier {
 
     // 小兵名稱不再附帶 P1 或 P2 前綴，純粹為 "小兵" 或自訂名稱
     final minionName = customName ?? '小兵';
-    // 若英雄為 Tinna，小兵預設為 Lv.1 (atk: 5, hp: 10, mov: 3, rng: 3)
+    // 若英雄為 Tinna，小兵預設為 Lv.1 (atk: 5, hp: 10, mov: 1, rng: 2)
     final minion = CharacterUnit.createMinion(
       id: 'minion_${playerIndex}_${slotIndex}_${DateTime.now().millisecondsSinceEpoch}',
       name: minionName,
@@ -452,8 +453,8 @@ class BattleProvider extends ChangeNotifier {
       spawnOrder: nextOrder,
       hp: isTinna ? 10 : 30,
       atk: isTinna ? 5 : 5,
-      range: isTinna ? 3 : 1,
-      move: isTinna ? 3 : 2,
+      range: isTinna ? 2 : 1,
+      move: isTinna ? 1 : 2,
     );
     if (isTinna) {
       minion.level = 1;
@@ -468,7 +469,7 @@ class BattleProvider extends ChangeNotifier {
       actorName: minionName,
       actionTitle: '小兵召喚',
       detail: isTinna
-          ? '召喚第 $nextOrder 隻小兵 (Lv.1) 於第 ${slotIndex + 1} 槽位（HP: 10, ATK: 5, RNG: 3, MOV: 3）'
+          ? '召喚第 $nextOrder 隻小兵 (Lv.1) 於第 ${slotIndex + 1} 槽位（HP: 10, ATK: 5, RNG: 2, MOV: 1）'
           : '召喚第 $nextOrder 隻小兵於第 ${slotIndex + 1} 槽位（HP: 30, ATK: 5, RNG: 1, MOV: 2）',
       type: LogType.minionSummon,
       skipSnapshot: true,
@@ -632,11 +633,11 @@ class BattleProvider extends ChangeNotifier {
     return 10 + (c1 * 5);
   }
 
-  /// 同步計算技能卡的被動常駐 Buff (如 Luna 技能卡 1、Tinna 技能卡 1)
+  /// 同步計算技能卡的被動常駐 Buff (如 Luna 技能卡 1、Luna 技能卡 2 效果2、Tinna 技能卡 1)
   void _syncPassiveSkillCardBuffs(int playerIndex) {
     final hero = getHero(playerIndex);
 
-    // --- Luna 技能卡 1 被動 ---
+    // --- Luna 技能卡 1 & 2 被動 ---
     if (hero.presetId == 'luna') {
       final c1Copies = getSkillCardCopies(playerIndex, 'luna_card_1');
       hero.effects.removeWhere((e) => e.id == 'passive_luna_c1');
@@ -654,6 +655,34 @@ class BattleProvider extends ChangeNotifier {
             isPermanent: true,
           ),
         );
+      }
+
+      // Luna 技能卡 2 效果 2 門檻 1：根據全場 Monster 數量 >= 1，全場所有單位射程 +1
+      final c2Copies = getSkillCardCopies(playerIndex, 'luna_card_2');
+      final allUnits = [
+        _state.player1,
+        _state.player2,
+        ..._state.player1Minions.whereType<CharacterUnit>(),
+        ..._state.player2Minions.whereType<CharacterUnit>(),
+      ];
+      for (final u in allUnits) {
+        u.effects.removeWhere((e) => e.id == 'passive_luna_c2_range');
+      }
+
+      final totalMonsters = getAliveMinionsCount(0) + getAliveMinionsCount(1);
+      if (c2Copies > 0 && totalMonsters >= 1) {
+        final rangeBonus = 1 * c2Copies;
+        for (final u in allUnits) {
+          u.effects.add(
+            StatusEffect(
+              id: 'passive_luna_c2_range',
+              name: c2Copies > 1 ? '契約威壓 (x2)' : '契約威壓',
+              iconCode: 'flash',
+              rangeDelta: rangeBonus,
+              isPermanent: true,
+            ),
+          );
+        }
       }
     }
 
@@ -846,6 +875,32 @@ class BattleProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Luna 技能卡 2 效果 2之2：選擇兩個單位獲得 10 點防禦 (護盾)
+  void executeLunaC2ShieldBuff({
+    required int playerIndex,
+    required List<CharacterUnit> targets,
+  }) {
+    if (_state.isGameOver) return;
+    final hero = getHero(playerIndex);
+    _saveSnapshot();
+
+    for (final target in targets) {
+      target.baseShield += 10;
+    }
+
+    final targetNames = targets.map((t) => '【${t.name}】').join(' 與 ');
+    _addLog(
+      playerIndex: playerIndex,
+      actorName: hero.name,
+      actionTitle: '技能卡2【防禦強化】',
+      detail: '選擇 $targetNames 獲得 10 點護盾',
+      type: LogType.skill,
+      skipSnapshot: true,
+    );
+
+    notifyListeners();
+  }
+
   /// Eris 踩中印記引爆傷害結算
   void triggerErisMarkDamage({
     required int playerIndex,
@@ -1028,7 +1083,27 @@ class BattleProvider extends ChangeNotifier {
     // 4. 重設該回合技能卡主動發動次數
     _state.turnSkillUsage.clear();
 
-    // 5. 處理 Tinna 技能卡 1【LV1 護盾只在對方回合生效】：
+    // 5. 處理 Luna 技能卡 1【自己回合結束時獲得 10 點護盾，持續至下回合開始】：
+    // 當剛剛結束行動的玩家是 Luna 時，在回合結束當下獲得護盾 (持有2張則 +20)
+    final endedPlayerIndex = previousActingPlayer;
+    final endedHero = getHero(endedPlayerIndex);
+    if (endedHero.presetId == 'luna') {
+      final c1Copies = getSkillCardCopies(endedPlayerIndex, 'luna_card_1');
+      if (c1Copies > 0) {
+        final shieldAmount = 10 * c1Copies;
+        endedHero.baseShield += shieldAmount;
+        _addLog(
+          playerIndex: endedPlayerIndex,
+          actorName: endedHero.name,
+          actionTitle: '技能卡1【狂暴突破】',
+          detail: '回合結束獲得 $shieldAmount 點護盾（當前護盾: ${endedHero.baseShield}）',
+          type: LogType.skill,
+          skipSnapshot: true,
+        );
+      }
+    }
+
+    // 6. 處理 Tinna 技能卡 1【LV1 護盾只在對方回合生效】：
     // 當切換到自己的回合時，對方回合結束，清除 Tinna 的臨時護盾
     if (incomingHero.presetId == 'tinna') {
       incomingHero.effects.removeWhere((e) => e.id == 'shield_tinna_c1');
